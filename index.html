@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-palette="monochrome">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="FORM — your personal training space and workout dashboard.">
+  <title>FORM — Training Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=35">
+</head>
+<body>
+  <div id="dbStatusBanner" role="alert" aria-live="assertive" hidden style="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:200;max-width:min(520px,calc(100vw - 32px));width:max-content;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface3);color:var(--text);box-shadow:var(--shadow);font-size:13px;">
+    <span id="dbStatusMessage">Loading your training data…</span>
+    <button id="dbRetryBtn" type="button" class="secondary-button" hidden>Retry</button>
+  </div>
+  <div class="app-shell" inert>
+    <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-head">
+        <a class="brand" href="#dashboard" aria-label="FORM dashboard" data-page-link="dashboard">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M12.5 13v14M8 16v8M4 18v4M27.5 13v14M32 16v8M36 18v4M12.5 20h15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+          <span class="brand-name">FORM</span>
+        </a>
+        <button class="icon-button mobile-close" id="mobileClose" type="button" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Workspace</p>
+        <nav class="nav-list" aria-label="Workspace">
+          <button class="nav-item active" type="button" data-page="dashboard" aria-current="page" title="Dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="nav-text">Dashboard</span>
+          </button>
+          <button class="nav-item" type="button" data-page="plan" title="Workout Plan">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span class="nav-text">Workout Plan</span>
+          </button>
+          <button class="nav-item" type="button" data-page="library" title="Workout Library">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg><span class="nav-text">Workout Library</span>
+          </button>
+          <button class="nav-item" type="button" data-page="tracker" title="Workout Tracker">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11"/></svg><span class="nav-text">Workout Tracker</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Your activity</p>
+        <nav class="nav-list" aria-label="Activity">
+          <button class="nav-item" type="button" data-page="progress" title="Progress">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V11M12 16V5M17.5 16V8"/></svg><span class="nav-text">Progress</span>
+          </button>
+          <button class="nav-item" type="button" data-page="history" title="History">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span class="nav-text">History</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="nav-group">
+          <p class="nav-label">Preferences</p>
+          <nav class="nav-list" aria-label="Preferences">
+            <button class="nav-item" type="button" data-page="settings" title="Settings">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.15 1.12a2 2 0 0 1-1.01 1.5l-.25.14a2 2 0 0 1-1.81.14l-1.05-.43a2 2 0 0 0-2.48.91l-.22.38a2 2 0 0 0 .48 2.59l.9.72a2 2 0 0 1 .75 1.61v.28a2 2 0 0 1-.75 1.61l-.9.72a2 2 0 0 0-.48 2.59l.22.38a2 2 0 0 0 2.48.91l1.05-.43a2 2 0 0 1 1.81.14l.25.14a2 2 0 0 1 1.01 1.5l.15 1.12a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.15-1.12a2 2 0 0 1 1.01-1.5l.25-.14a2 2 0 0 1 1.81-.14l1.05.43a2 2 0 0 0 2.48-.91l.22-.38a2 2 0 0 0-.48-2.59l-.9-.72a2 2 0 0 1-.75-1.61v-.28a2 2 0 0 1 .75-1.61l.9-.72a2 2 0 0 0 .48-2.59l-.22-.38a2 2 0 0 0-2.48-.91l-1.05.43a2 2 0 0 1-1.81-.14l-.25-.14a2 2 0 0 1-1.01-1.5l-.15-1.12A2 2 0 0 0 12.22 2z"/><circle cx="12" cy="12" r="3"/></svg><span class="nav-text">Settings</span>
+            </button>
+          </nav>
+        </div>
+        <button class="collapse-button" id="collapseBtn" type="button" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true" title="Collapse sidebar">
+          <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7M8 12h12"/></svg><span class="nav-text">Collapse sidebar</span>
+        </button>
+        <div class="sidebar-note" title="Your progress is saved in this browser"><span class="status-dot" aria-hidden="true"></span><span class="nav-text">Your progress is saved in this browser</span></div>
+      </div>
+    </aside>
+
+    <div class="main-shell" id="mainShell">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="icon-button mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="breadcrumb"><span class="breadcrumb-root">FORM</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><span id="breadcrumb">Dashboard</span></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="date-label" id="currentDate"></span>
+          <button class="icon-button setup-topbar-btn" id="setupTopbarBtn" type="button" aria-label="Open Setup" title="Setup" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+          <button class="icon-button theme-toggle" id="themeBtn" type="button" aria-label="Switch to light theme" title="Switch theme"></button>
+        </div>
+      </header>
+
+      <main class="page-container">
+        <section class="page active" id="dashboard" aria-labelledby="dashboardHeading">
+          <div class="page-heading dashboard-heading">
+            <div><p class="eyebrow">YOUR TRAINING SPACE</p><h1 id="dashboardHeading">Welcome back</h1><p class="page-subtitle" id="welcomeSubtitle">A little progress each day adds up.</p></div>
+            <button class="primary-button" type="button" data-navigate="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log a workout</button>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="card today-card">
+              <div class="today-glow" aria-hidden="true"></div>
+              <div class="today-content">
+                <div class="card-kicker"><span class="live-dot"></span><span id="todayTag">TODAY'S SESSION</span></div>
+                <h2 id="todayTitle">Shoulders Workout</h2>
+                <p class="today-description" id="todayDescription"></p>
+                <div class="today-footer"><span class="today-date" id="todayDate"></span><button class="primary-button today-cta-btn" type="button" id="heroCreatePlanBtn" hidden>Create workout plan</button><button class="text-button" type="button" data-navigate="plan" id="heroViewScheduleBtn">View schedule <span aria-hidden="true">↗</span></button></div>
+              </div>
+              <div class="today-illustration" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="illustration-core"><svg viewBox="0 0 48 48"><path d="M15 14v20M9 18v12M4 20v8M33 14v20M39 18v12M44 20v8M15 24h18"/></svg></span></div>
+            </article>
+
+            <article class="card plan-summary-card">
+              <div class="card-heading"><div><span class="card-label">PROGRAM OVERVIEW</span><h2>Plan progress</h2></div><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span></div>
+              <div class="plan-progress-body"><div class="progress-ring" id="planRing" role="img" aria-label="0 percent of plan complete"><div><strong id="planPercent">0%</strong><span>complete</span></div></div><div class="plan-progress-copy"><strong id="planCount">0 of 30 days this cycle</strong><span id="dashboardCycleStatus">No active plan</span><span id="planCadenceCaption">Flexible weekly or custom schedule</span><button class="text-button" type="button" data-navigate="plan">Open workout plan <span aria-hidden="true">→</span></button></div></div>
+              <div class="progress-track"><div class="progress-fill" id="planBar"></div></div>
+            </article>
+
+            <article class="card stat-card"><div class="stat-head"><span class="card-label">TOTAL RECORDED</span><span class="stat-icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11"/></svg></span></div><div class="stat-value" id="totalWorkouts">0</div><p class="stat-caption">Workouts logged</p></article>
+            <article class="card stat-card"><div class="stat-head"><span class="card-label">THIS WEEK</span><span class="stat-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></svg></span></div><div class="stat-value" id="weekWorkouts">0</div><p class="stat-caption">Sessions this week</p></article>
+            <article class="card stat-card"><div class="stat-head"><span class="card-label">PLAN DAYS</span><span class="stat-icon cyan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div><div class="stat-value" id="completedDays">0<span class="stat-suffix">/ 30</span></div><p class="stat-caption" id="completedDaysCaption">Workout days this cycle</p></article>
+
+              <article class="card chart-card"><div class="card-heading"><div><span class="card-label">CONSISTENCY</span><h2>Weekly activity</h2><p class="card-description">Your recorded sessions over the last seven days.</p></div><span class="chart-period">7 days</span></div><div class="chart" id="dashboardChart" role="img" aria-label="Sessions recorded per day over the last seven days"></div></article>
+            <article class="card recent-card"><div class="card-heading"><div><span class="card-label">LATEST ACTIVITY</span><h2>Recent workouts</h2></div><button class="text-button" type="button" data-navigate="history">View all <span aria-hidden="true">→</span></button></div><div id="recentActivity" class="recent-activity"></div></article>
+          </div>
+        </section>
+
+        <section class="page" id="plan" aria-labelledby="planHeading">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">YOUR ROUTINE</p>
+              <h1 id="planHeading">Workout plan</h1>
+              <p class="page-subtitle" id="planSubtitle">Build a repeating weekly routine or an individual dated workout schedule.</p>
+            </div>
+            <div class="plan-header-actions" id="planHeaderActions" hidden>
+              <button class="secondary-button" type="button" id="backToPlansBtn">← All plans</button>
+              <button class="secondary-button" type="button" id="editPlanMetaBtn">Edit plan</button>
+              <button class="secondary-button" type="button" id="togglePlanActiveBtn">Deactivate</button>
+              <button class="danger-button" type="button" id="deletePlanBtn">Delete plan</button>
+            </div>
+          </div>
+
+          <div id="planOverviewDirectory" class="plan-directory" hidden>
+            <div class="plan-directory-header card">
+              <div>
+                <span class="card-label">SAVED WORKOUT PLANS</span>
+                <h2 id="planDirectoryTitle">Your plans</h2>
+                <p class="card-description" id="planDirectorySubtitle">Select a saved plan to open its schedule, or activate which routine drives your Dashboard and Progress.</p>
+              </div>
+              <button class="primary-button" type="button" id="directoryCreatePlanBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create plan
+              </button>
+            </div>
+            <div id="planDirectoryGrid" class="plan-directory-grid"></div>
+          </div>
+
+          <div id="planEmptyState" class="card plan-empty-state" hidden>
+            <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span>
+            <h2>No workout plan yet</h2>
+            <p>Organize your training with a repeating Monday-to-Sunday weekly routine, or schedule individual workouts on specific calendar dates.</p>
+            <button class="primary-button plan-create-cta" type="button" id="createPlanBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create Plan
+            </button>
+          </div>
+
+          <div id="planActiveContent" hidden>
+            <div class="plan-meta-bar card">
+              <div class="plan-meta-copy">
+                <div class="plan-meta-badges">
+                  <span class="plan-type-badge" id="activePlanTypeBadge">WEEKLY PLAN</span>
+                  <span class="status-pill" id="viewedPlanStatusBadge">Active</span>
+                </div>
+                <h2 id="activePlanTitle">Weekly routine</h2>
+                <p id="activePlanMeta" class="card-description"></p>
+              </div>
+              <div class="plan-meta-cta">
+                <button class="secondary-button" type="button" id="switchPlanBtn" hidden>Switch plan</button>
+                <button class="primary-button" type="button" id="addCustomPlanEntryBtn" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Schedule workout
+                </button>
+              </div>
+            </div>
+
+            <div class="plan-overview-grid" id="planOverviewGrid">
+              <article class="card plan-ov-card">
+                <span class="card-label">TODAY'S WORKOUTS</span>
+                <strong id="ovTodayCount">0</strong>
+                <span class="stat-caption" id="ovTodayDetail">Nothing scheduled</span>
+              </article>
+              <article class="card plan-ov-card">
+                <span class="card-label">NEXT UPCOMING</span>
+                <strong class="ov-text-val" id="ovNextTitle">—</strong>
+                <span class="stat-caption" id="ovNextDetail">No upcoming workout</span>
+              </article>
+              <article class="card plan-ov-card">
+                <span class="card-label">THIS WEEK</span>
+                <strong id="ovWeekSummary">0 / 0</strong>
+                <span class="stat-caption" id="ovWeekDetail">Scheduled sessions completed</span>
+              </article>
+              <article class="card plan-ov-card">
+                <span class="card-label">TOTAL COMPLETED</span>
+                <strong id="ovTotalCompleted">0</strong>
+                <span class="stat-caption" id="ovTotalDetail">All logged workouts</span>
+              </article>
+              <article class="card plan-ov-card">
+                <span class="card-label">UPCOMING REST</span>
+                <strong id="ovRestDays">0</strong>
+                <span class="stat-caption" id="ovRestDetail">Planned rest days ahead</span>
+              </article>
+              <article class="card plan-ov-card" id="ovMissedCard">
+                <span class="card-label">MISSED</span>
+                <strong id="ovMissedCount">0</strong>
+                <span class="stat-caption" id="ovMissedDetail">Needs attention</span>
+              </article>
+            </div>
+
+            <section class="card missed-panel" id="missedWorkoutsPanel" hidden aria-labelledby="missedPanelHeading">
+              <div class="card-heading">
+                <div>
+                  <span class="card-label missed-label">ATTENTION NEEDED</span>
+                  <h2 id="missedPanelHeading">Missed workouts</h2>
+                  <p class="card-description">Reschedule a missed session to a new date, start it now, or skip it intentionally.</p>
+                </div>
+              </div>
+              <div id="missedWorkoutsList" class="missed-list"></div>
+            </section>
+
+            <div id="weeklyPlanView" hidden>
+              <div class="week-nav-bar">
+                <button class="secondary-button" type="button" id="prevScheduleWeekBtn" aria-label="Previous week">← Previous</button>
+                <div class="week-nav-label">
+                  <strong id="scheduleWeekRange">This week</strong>
+                  <span id="scheduleWeekSub">Monday – Sunday</span>
+                </div>
+                <div class="week-nav-right">
+                  <button class="secondary-button" type="button" id="thisScheduleWeekBtn">This week</button>
+                  <button class="secondary-button" type="button" id="nextScheduleWeekBtn" aria-label="Next week">Next →</button>
+                </div>
+              </div>
+              <div id="weeklyPlanGrid" class="weekly-plan-grid"></div>
+            </div>
+
+            <div id="customPlanView" hidden>
+              <div class="card custom-plan-card">
+                <div class="card-heading">
+                  <div>
+                    <span class="card-label">INDIVIDUAL DATED SCHEDULE</span>
+                    <h2>Scheduled workouts</h2>
+                    <p class="card-description">Each workout belongs to its specific date and does not repeat automatically.</p>
+                  </div>
+                </div>
+                <div id="customPlanList" class="custom-plan-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <details class="card legacy-plan-archive" id="legacyPlanArchive" hidden>
+            <summary>
+              <span>Legacy 5-week cycle archive</span>
+              <span id="overallPlanCount" class="muted-count">0 / 30</span>
+            </summary>
+            <div class="legacy-archive-body">
+              <p class="card-description">Your previous repeating 5-week cycle history is preserved here read-only.</p>
+              <div class="week-tabs-wrap"><div class="week-tabs" id="weekTabs" role="tablist" aria-label="Legacy training week"></div><div class="week-tabs-hint">6 workout days <span>·</span> 1 rest day</div></div>
+              <div class="plan-card-heading"><div><span class="card-label" id="planCycleStatus">CURRENT · CYCLE 1 · WEEK 1</span><h2 id="weekTitle">Week 1</h2></div><div class="week-progress"><strong id="weekStatus">0 / 6</strong><span>days complete</span></div></div>
+              <div class="week-progress-track"><div id="weekProgressBar"></div></div>
+              <div id="weekDays" class="week-days" role="tabpanel" aria-labelledby="week-tab-1"></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="page" id="library" aria-labelledby="libraryHeading">
+          <div class="page-heading">
+            <div><p class="eyebrow">MOVE WITH PURPOSE</p><h1 id="libraryHeading">Workout library</h1><p class="page-subtitle">Your saved training sessions, sorted alphabetically from A to Z.</p></div>
+            <button class="secondary-button" type="button" id="manageLibraryFromLibraryBtn">Manage in Setup</button>
+          </div>
+          <div class="library-feature"><div class="feature-copy"><span class="feature-badge"><span></span> DAILY WARM-UP</span><h2>Get ready to move</h2><p>Start each training day with a warm-up to prepare your body for the session ahead.</p></div><div class="feature-meta"><span>Recommended before every workout</span><a class="primary-button" href="https://www.youtube.com/watch?v=ZO2ZwicxCEs" target="_blank" rel="noopener noreferrer">Play warm-up <span aria-hidden="true">↗</span></a></div></div>
+          <div class="section-intro"><div><h2>Training sessions</h2><p>Launch a session straight into Workout Tracker or preview its video.</p></div><span id="videoCount" class="muted-count"></span></div>
+          <div class="video-grid" id="videoGrid"></div>
+        </section>
+
+        <section class="page" id="tracker" aria-labelledby="trackerHeading">
+          <div class="page-heading"><div><p class="eyebrow">KEEP YOUR RECORDS</p><h1 id="trackerHeading">Workout tracker</h1><p class="page-subtitle">Choose Library Workout mode to follow a video, or Custom Workout mode to log sets and reps.</p></div></div>
+          <div class="tracker-layout"><article class="card tracker-card"><div class="form-heading"><div><span class="card-label">SESSION DETAILS</span><h2 id="formHeading">Log a workout</h2><p class="card-description" id="formSubheading">Select a workout mode to begin.</p></div><span class="form-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11"/></svg></span></div>
+
+            <div class="mode-switcher" role="tablist" aria-label="Workout mode">
+              <button class="mode-tab active" type="button" id="modeLibraryTab" role="tab" aria-selected="true" data-tracker-mode="library">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+                <span>Library Workout</span>
+              </button>
+              <button class="mode-tab" type="button" id="modeCustomTab" role="tab" aria-selected="false" data-tracker-mode="custom">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8v8M3.5 10v4M17.5 8v8M20.5 10v4M6.5 12h11"/></svg>
+                <span>Custom Workout</span>
+              </button>
+            </div>
+
+            <div id="scheduledLinkBanner" class="scheduled-link-banner" hidden>
+              <div>
+                <span class="card-label">LINKED TO PLAN</span>
+                <strong id="scheduledLinkText">Scheduled workout</strong>
+              </div>
+              <button class="text-button" type="button" id="detachScheduleBtn">Unlink</button>
+            </div>
+
+            <form id="workoutForm" novalidate>
+              <input type="hidden" id="editId">
+              <input type="hidden" id="planCycle">
+              <input type="hidden" id="trackerMode" value="library">
+              <input type="hidden" id="linkedPlannedWorkoutId">
+              <input type="hidden" id="legacyVideoId">
+
+              <div id="libraryModeFields" class="tracker-mode-panel">
+                <div class="field">
+                  <label id="librarySessionSelectLabel" for="librarySessionSelectTrigger">Library session <span>*</span></label>
+                  <span class="select-control">
+                    <select id="librarySessionSelect" aria-label="Choose a Workout Library session">
+                      <option value="">Choose a workout session…</option>
+                    </select>
+                  </span>
+                  <span class="field-hint">Exercises, sets, and reps are not required for Library workouts.</span>
+                </div>
+                <div id="trackerLibraryPreview" class="tracker-library-preview" hidden>
+                  <div class="tracker-preview-media" id="trackerPreviewMedia"></div>
+                  <div class="tracker-preview-info">
+                    <div class="tracker-preview-top">
+                      <span class="provider-badge" id="trackerPreviewProvider">YOUTUBE</span>
+                    </div>
+                    <h3 id="trackerPreviewTitle">Session</h3>
+                    <p id="trackerPreviewDesc"></p>
+                    <div class="tracker-preview-actions">
+                      <button class="primary-button" type="button" id="trackerPlayVideoBtn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6 10 6-10 6V6Z"/></svg>Play video
+                      </button>
+                      <a class="secondary-button" id="trackerOpenExternalLink" href="#" target="_blank" rel="noopener noreferrer">Open link ↗</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="customModeFields" class="tracker-mode-panel" hidden>
+                <div class="form-grid plan-link-fields" id="legacyPlanLinkRow" hidden>
+                  <div class="field"><label id="workoutVideoLabel" for="workoutVideoTrigger">Legacy plan video</label><span class="select-control"><select id="workoutVideo" name="workoutVideo" aria-label="Workout video"><option value="">Custom workout (not linked to legacy plan)</option></select></span><span class="field-hint" id="workoutVideoHint"></span></div>
+                  <div class="field" id="planWeekField" hidden><label id="planWeekLabel" for="planWeekTrigger">Plan week</label><span class="select-control"><select id="planWeek" name="planWeek" aria-label="Plan week" disabled><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option></select></span><span class="field-hint" id="planWeekHint"></span></div>
+                </div>
+                <div class="field" style="margin-bottom: 14px;">
+                  <label for="workoutName">Workout name <span>*</span></label>
+                  <input id="workoutName" name="workoutName" maxlength="100" autocomplete="off" placeholder="e.g. Upper body strength">
+                </div>
+              </div>
+
+              <div class="form-grid tracker-meta-grid">
+                <div class="field">
+                  <label for="workoutDate">Completion date <span>*</span></label>
+                  <input id="workoutDate" name="workoutDate" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="workoutDuration">Duration (minutes) <span class="optional-label">Optional</span></label>
+                  <div class="duration-input-row">
+                    <input id="workoutDuration" name="workoutDuration" type="number" min="0" max="1440" step="1" placeholder="e.g. 35">
+                    <button class="secondary-button use-timer-btn" type="button" id="useTimerDurationBtn" title="Use the live session timer value">Use timer</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="exercise-section" id="customExerciseSection" hidden>
+                <div class="exercise-section-heading"><div><h3>Exercises <span>*</span></h3><p>Exercise name, sets, and reps are compulsory in Custom Workout mode.</p></div><button type="button" class="secondary-button add-exercise" id="addExercise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add exercise</button></div>
+                <div class="exercise-head" aria-hidden="true"><span>Exercise name</span><span>Sets</span><span>Reps</span><span></span></div>
+                <div id="exerciseRows" class="exercise-rows"></div>
+              </div>
+
+              <div class="field notes-field"><label for="workoutNotes">Session notes <span class="optional-label">Optional</span></label><textarea id="workoutNotes" name="workoutNotes" rows="3" maxlength="2000" placeholder="How did the workout feel? Add anything you want to remember."></textarea><span class="field-hint">Up to 2,000 characters.</span></div>
+              <div class="form-actions"><button class="primary-button" type="submit" id="saveWorkout">Complete workout</button><button class="secondary-button" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+            </form>
+          </article><aside class="tracker-aside">
+            <article class="card session-timer-card"><div class="card-heading"><div><span class="card-label">LIVE SESSION</span><h2 id="sessionTimerTitle">Workout timer</h2></div><button class="icon-button rest-sound-btn" id="restSoundToggle" type="button" aria-pressed="true" aria-label="Rest timer sound on" title="Toggle rest timer chime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.8a9 9 0 0 1 0 12.4"/></svg></button></div><div id="sessionTimer" class="timer-display" aria-live="off">00:00:00</div><div class="timer-actions"><button class="primary-button" id="startSessionTimer" type="button">Start</button><button class="secondary-button" id="pauseSessionTimer" type="button" disabled>Pause</button><button class="secondary-button" id="resetSessionTimer" type="button">Reset</button></div><div class="rest-timer"><div><span class="card-label">REST TIMER</span><strong id="restTimerDisplay">01:30</strong></div><div class="rest-duration-control"><label id="restDurationLabel" for="restDurationTrigger">Rest duration</label><span class="select-control"><select id="restDuration" aria-label="Rest duration"><option value="60">1:00</option><option value="90" selected>1:30</option><option value="120">2:00</option><option value="180">3:00</option><option value="300">5:00</option></select></span></div><div class="timer-actions"><button class="secondary-button" id="startRestTimer" type="button">Start rest</button><button class="secondary-button" id="pauseRestTimer" type="button" disabled>Pause</button><button class="secondary-button" id="resetRestTimer" type="button">Reset</button></div></div><p class="timer-wakelock-hint" id="wakeLockHint" hidden>Screen awake while timer runs.</p></article>
+            <article class="card habit-card"><span class="aside-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.4 9l6 .5-4.5 4 1.3 5.8-5.2-3.1-5.2 3.1 1.3-5.8-4.5-4 6-.5L12 3.5Z"/></svg></span><span class="card-label">TWO MODES</span><h2>Track your way.</h2><p>Use <strong>Library Workout</strong> to follow a video session and finish in one click, or <strong>Custom Workout</strong> to record every exercise, set, and rep.</p></article>
+          </aside></div>
+        </section>
+
+        <section class="page" id="progress" aria-labelledby="progressHeading">
+          <div class="page-heading"><div><p class="eyebrow">YOUR CONSISTENCY</p><h1 id="progressHeading">Progress</h1><p class="page-subtitle">See your workout consistency calendar, completed activity, and weekly adherence.</p></div></div>
+
+          <div class="consistency-stats">
+            <article class="card progress-stat"><span class="card-label">TOTAL WORKOUT DAYS</span><strong id="calTotalDays">0</strong><span class="progress-stat-note">Unique days with activity</span></article>
+            <article class="card progress-stat"><span class="card-label">COMPLETED WORKOUTS</span><strong id="progressTotal">0</strong><span class="progress-stat-note">All Library &amp; Custom records</span></article>
+            <article class="card progress-stat"><span class="card-label">THIS WEEK</span><strong id="calWeekCompleted">0</strong><span class="progress-stat-note" id="calWeekNote">Actual workouts completed</span></article>
+            <article class="card progress-stat"><span class="card-label">THIS MONTH</span><strong id="calMonthCompleted">0</strong><span class="progress-stat-note" id="calMonthNote">In displayed month</span></article>
+            <article class="card progress-stat"><span class="card-label">WEEKLY CONSISTENCY</span><strong id="calWeekConsistency">—</strong><span class="progress-stat-note" id="calWeekConsistencyNote">Based on scheduled days</span></article>
+          </div>
+
+          <article class="card calendar-card consistency-calendar-card">
+            <div class="calendar-toolbar">
+              <button class="icon-button" type="button" id="calPrevMonthBtn" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <div class="calendar-toolbar-title">
+                <span class="card-label">WORKOUT CONSISTENCY</span>
+                <h2 id="calendarMonthTitle">Month Year</h2>
+              </div>
+              <div class="calendar-toolbar-right">
+                <button class="secondary-button cal-today-btn" type="button" id="calTodayBtn">Today</button>
+                <button class="icon-button" type="button" id="calNextMonthBtn" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+            <div id="consistencyCalendarGrid" class="calendar-grid" role="grid" aria-label="Monthly workout consistency calendar"></div>
+            <div class="calendar-legend" aria-label="Calendar activity legend">
+              <span class="legend-item"><span class="legend-swatch lv0"></span>None</span>
+              <span class="legend-item"><span class="legend-swatch lv1"></span>1 workout</span>
+              <span class="legend-item"><span class="legend-swatch lv2"></span>2 workouts</span>
+              <span class="legend-item"><span class="legend-swatch lv3"></span>3+ workouts</span>
+              <span class="legend-item"><span class="legend-swatch rest"></span>Rest day</span>
+              <span class="legend-item"><span class="legend-swatch missed"></span>Missed</span>
+            </div>
+            <div class="calendar-day-inspector" id="calendarDayInspector" aria-live="polite">
+              <div class="inspector-head">
+                <strong id="inspectorDateTitle">Select a date</strong>
+                <span id="inspectorDateBadge" class="muted-count"></span>
+              </div>
+              <div id="inspectorWorkoutList" class="inspector-list"></div>
+            </div>
+          </article>
+
+          <div class="progress-grid" style="margin-top: 15px;"><article class="card chart-card"><div class="card-heading"><div><span class="card-label">RECENT CONSISTENCY</span><h2>Weekly activity</h2><p class="card-description">Sessions recorded in the last seven days.</p></div><span class="chart-period">Last 7 days</span></div><div class="chart" id="progressChart" role="img" aria-label="Sessions recorded per day over the last seven days"></div></article><article class="card chart-card monthly-card"><div class="card-heading"><div><span class="card-label">MONTH AT A GLANCE</span><h2 id="monthlyTitle">Monthly activity</h2><p class="card-description">Recorded sessions by calendar week.</p></div><span class="chart-period" id="monthlyTotal">0 sessions</span></div><div class="chart monthly-chart" id="monthlyChart" role="img" aria-label="Sessions recorded by week this month"></div></article></div>
+
+          <article class="card pr-card" id="prSection" style="margin-top: 15px;">
+            <div class="card-heading pr-card-head">
+              <div>
+                <span class="card-label">PERSONAL RECORDS</span>
+                <h2>Exercise records &amp; trends</h2>
+                <p class="card-description">Best volume, reps, and progression calculated from your logged Custom workouts.</p>
+              </div>
+              <div class="pr-select-wrap" id="prSelectWrap" hidden>
+                <label class="sr-only" for="prExerciseSelect">Select exercise</label>
+                <span class="select-wrap select-control"><select id="prExerciseSelect" aria-label="Select exercise for trend chart"></select></span>
+              </div>
+            </div>
+            <div id="prContent">
+              <div class="pr-stats-row" id="prStatsRow" hidden>
+                <div class="pr-stat-box"><span class="card-label">BEST VOLUME</span><strong id="prBestVolume">—</strong><small id="prBestVolumeMeta">Sets × reps</small></div>
+                <div class="pr-stat-box"><span class="card-label">BEST REPS</span><strong id="prBestReps">—</strong><small id="prBestRepsMeta">Single set max</small></div>
+                <div class="pr-stat-box"><span class="card-label">LOGGED</span><strong id="prSessionCount">0</strong><small id="prLastDate">—</small></div>
+              </div>
+              <div class="pr-trend-wrap" id="prTrendWrap" hidden>
+                <div class="pr-trend-chart" id="prTrendChart" role="img" aria-label="Selected exercise total volume progression across recent sessions"></div>
+              </div>
+              <div class="pr-list" id="prList"></div>
+            </div>
+          </article>
+
+          <div class="summary-card card" id="legacyProgressSummary">
+            <span class="summary-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.4 9l6 .5-4.5 4 1.3 5.8-5.2-3.1-5.2 3.1 1.3-5.8-4.5-4 6-.5L12 3.5Z"/></svg></span>
+            <div>
+              <span class="card-label">YOUR MOMENTUM</span>
+              <h2 id="progressSummaryTitle">Keep building consistency.</h2>
+              <p id="progressSummaryText"></p>
+              <span id="progressPlan" hidden>0%</span>
+              <span id="progressPlanNote" hidden></span>
+              <span id="cyclesCompleted" hidden>0</span>
+              <span id="cyclesCompletedNote" hidden></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="setup" aria-labelledby="setupHeading">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">CONFIGURATION</p>
+              <h1 id="setupHeading">Setup</h1>
+              <p class="page-subtitle">Manage your Workout Library sessions, video links, and thumbnails. Sessions are sorted automatically from A to Z.</p>
+            </div>
+            <div class="setup-header-actions">
+              <span class="status-pill" id="setupStatusBadge">Setup pending</span>
+              <button class="primary-button" type="button" id="addLibrarySessionBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add session
+              </button>
+            </div>
+          </div>
+
+          <article class="card setup-library-card">
+            <div class="card-heading">
+              <div>
+                <span class="card-label">WORKOUT LIBRARY</span>
+                <h2>Manage video sessions</h2>
+                <p class="card-description">Rename sessions, replace video URLs, or customize thumbnails. Changes stay in sync with Workout Plan.</p>
+              </div>
+              <span class="muted-count" id="setupLibraryCount">0 sessions</span>
+            </div>
+            <div id="setupLibraryList" class="setup-library-list"></div>
+          </article>
+
+          <article class="card setup-finish-card">
+            <div>
+              <h2 id="setupFinishTitle">Ready to train?</h2>
+              <p id="setupFinishCopy">Finishing Setup moves this section inside Settings and hides the Setup icon from the top header. You can revisit it anytime.</p>
+            </div>
+            <button class="primary-button" type="button" id="finishSetupBtn">Finish setup</button>
+          </article>
+        </section>
+
+        <section class="page" id="history" aria-labelledby="historyHeading">
+          <div class="page-heading"><div><p class="eyebrow">EVERY SESSION, SAVED</p><h1 id="historyHeading">Workout history</h1><p class="page-subtitle">Review and manage your recorded sessions.</p></div><button class="primary-button" type="button" data-navigate="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New workout</button></div>
+          <article class="card history-card">
+            <div class="history-heading">
+              <div><h2>All workouts</h2><p>Newest sessions appear first.</p></div>
+              <div class="history-head-actions">
+                <span class="history-count" id="historyCount">0 sessions</span>
+                <button class="secondary-button history-csv-btn" type="button" id="exportHistoryCsvBtn">Export CSV</button>
+              </div>
+            </div>
+            <div class="history-toolbar" id="historyToolbar">
+              <div class="history-search-wrap">
+                <label class="sr-only" for="historySearchInput">Search workout history</label>
+                <input type="search" id="historySearchInput" placeholder="Search workouts, exercises, or notes…" autocomplete="off">
+              </div>
+              <div class="history-filter-group" role="tablist" aria-label="Filter workout history by mode">
+                <button class="history-filter-btn active" type="button" data-history-filter="all" aria-pressed="true">All</button>
+                <button class="history-filter-btn" type="button" data-history-filter="library" aria-pressed="false">Library</button>
+                <button class="history-filter-btn" type="button" data-history-filter="custom" aria-pressed="false">Custom</button>
+              </div>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </article>
+        </section>
+
+        <section class="page" id="settings" aria-labelledby="settingsHeading">
+          <div class="page-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h1 id="settingsHeading">Settings</h1><p class="page-subtitle">Manage appearance and keep control of your training data.</p></div></div>
+          <div class="settings-layout"><div class="settings-main">                    <article class="card settings-card"><div class="settings-title"><span class="settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.15 1.12a2 2 0 0 1-1.01 1.5l-.25.14a2 2 0 0 1-1.81.14l-1.05-.43a2 2 0 0 0-2.48.91l-.22.38a2 2 0 0 0 .48 2.59l.9.72a2 2 0 0 1 .75 1.61v.28a2 2 0 0 1-.75 1.61l-.9.72a2 2 0 0 0-.48 2.59l.22.38a2 2 0 0 0 2.48.91l1.05-.43a2 2 0 0 1 1.81.14l.25.14a2 2 0 0 1 1.01 1.5l.15 1.12a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.15-1.12a2 2 0 0 1 1.01-1.5l.25-.14a2 2 0 0 1 1.81-.14l1.05.43a2 2 0 0 0 2.48-.91l.22-.38a2 2 0 0 0-.48-2.59l-.9-.72a2 2 0 0 1-.75-1.61v-.28a2 2 0 0 1 .75-1.61l.9-.72a2 2 0 0 0 .48-2.59l-.22-.38a2 2 0 0 0-2.48-.91l-1.05.43a2 2 0 0 1-1.81-.14l-.25-.14a2 2 0 0 1-1.01-1.5l-.15-1.12A2 2 0 0 0 12.22 2z"/><circle cx="12" cy="12" r="3"/></svg></span><div><h2>Appearance</h2><p>Choose the theme that feels right for you.</p></div></div><div class="setting-row"><div><strong id="themeSelectLabel">Color theme</strong><p>Your choice is saved in this browser.</p></div><div class="select-wrap select-control"><select id="themeSelect" aria-label="Color theme"><option value="dark">Dark theme</option><option value="light">Light theme</option></select></div></div></article>
+            <article class="card settings-card" id="settingsSetupCard"><div class="settings-title"><span class="settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span><div><h2>Setup &amp; Workout Library</h2><p>Configure your library videos, thumbnails, and initial dashboard setup anytime.</p></div></div><div class="setting-row"><div><strong>Dashboard Setup</strong><p id="settingsSetupStatusText">Add, rename, edit, or delete Workout Library sessions and customize thumbnails.</p></div><button class="secondary-button" id="openSetupFromSettings" type="button">Open Setup</button></div></article>
+            <article class="card settings-card"><div class="settings-title"><span class="settings-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 10.5l4 4 4-4M5 16v4h14v-4"/></svg></span><div><h2>Your data</h2><p>Export a backup, restore saved data, or manage resets separately.</p></div></div><div class="setting-row"><div><strong>Export workout data</strong><p>Download sessions, plans, library, custom exercises, timers, and preferences as JSON.</p><p class="backup-meta-note" id="lastBackupExportNote">No backup exported in this browser yet.</p></div><button class="secondary-button" id="exportBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5v-11M8 7.5l4-4 4 4M5 14v6h14v-6"/></svg>Export JSON</button></div><div class="setting-row"><div><strong>Export history CSV</strong><p>Download all recorded sessions as a spreadsheet-ready CSV file.</p></div><button class="secondary-button" id="settingsExportCsvBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5v-11M8 7.5l4-4 4 4M5 14v6h14v-6"/></svg>Export CSV</button></div><div class="setting-row"><div><strong>Import a backup</strong><p>Replace local data with a valid FORM JSON backup.</p></div><span class="file-upload-control"><input type="file" id="importFile" class="sr-only" accept=".json,application/json" aria-label="Import backup JSON file"><label class="secondary-button file-button" for="importFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 10.5l4 4 4-4M5 16v4h14v-4"/></svg>Choose file</label></span></div><div class="setting-row danger-setting"><div><strong>Reset workout data</strong><p>Clears logged sessions and completion progress. Preserves saved plans, Workout Library, Setup, and settings.</p></div><button class="danger-button" id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7m2.5 0-.8 13h-9L7 7m3.5 3v6m3-6v6"/></svg>Reset workouts</button></div><div class="setting-row danger-setting"><div><strong>Delete workout plans</strong><p>Removes saved Weekly Routine and Custom Plan definitions. Preserves completed workout History, Progress, and Library.</p></div><button class="danger-button" id="deleteAllPlansBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Delete plans</button></div><div class="setting-row danger-setting"><div><strong>Full reset</strong><p>Resets sessions, plans, Workout Library, custom exercises, timers, and Setup back to defaults.</p></div><button class="danger-button" id="fullResetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>Full reset</button></div></article></div><aside class="card about-card"><span class="brand-mark about-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M12.5 13v14M8 16v8M4 18v4M27.5 13v14M32 16v8M36 18v4M12.5 20h15" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span><span class="card-label">ABOUT</span><h2>FORM</h2><p>A focused space for your training plan, sessions, and progress.</p><div class="about-details"><span>Version</span><strong>3.1</strong><span>Data storage</span><strong>This browser</strong></div><div class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg><span>Your workout data stays in this browser.</span></div></aside></div>
+          <article class="card guide-card">
+            <div class="settings-title">
+              <span class="settings-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v14M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 5 5 5 0 0 1 5-5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-2a5 5 0 0 0-5 5 5 5 0 0 0-5-5H5a2 2 0 0 1-2-2Z"/></svg></span>
+              <div><h2>Quick guide</h2><p>A simple path from planning your week to reviewing your progress.</p></div>
+            </div>
+            <div class="guide-steps">
+              <div class="guide-step"><span class="guide-number">01</span><div class="guide-copy"><strong>Follow your plan</strong><p>Build a Monday–Sunday weekly routine or dated custom plan, then check off finished workouts.</p></div><button class="text-button guide-link" type="button" data-navigate="plan">Open plan <span aria-hidden="true">→</span></button></div>
+              <div class="guide-step"><span class="guide-number">02</span><div class="guide-copy"><strong>Record a session</strong><p>Add the date, exercises, sets, reps, and any notes you want to remember.</p></div><button class="text-button guide-link" type="button" data-navigate="tracker">Log workout <span aria-hidden="true">→</span></button></div>
+              <div class="guide-step"><span class="guide-number">03</span><div class="guide-copy"><strong>Warm up and train</strong><p>Start your session with your preferred warm-up and stay focused on controlled form.</p></div><button class="text-button guide-link" type="button" data-navigate="tracker">Start training <span aria-hidden="true">→</span></button></div>
+              <div class="guide-step"><span class="guide-number">04</span><div class="guide-copy"><strong>Review your consistency</strong><p>Use Progress for activity summaries and History to edit or remove sessions.</p></div><button class="text-button guide-link" type="button" data-navigate="progress">View progress <span aria-hidden="true">→</span></button></div>
+            </div>
+          </article>
+        </section>
+        <footer class="app-footer"><span>FORM <span class="footer-dot">·</span> Your training space</span><span>Made for steady progress.</span></footer>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="confirmModalTitle">Confirm action</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="confirmModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p id="confirmModalMessage" class="modal-body-copy"></p>
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" id="confirmModalCancel">Cancel</button>
+        <button class="danger-button" type="button" id="confirmModalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="librarySessionModal" hidden role="dialog" aria-modal="true" aria-labelledby="libraryModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="libraryModalTitle">Add Workout Library session</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="librarySessionModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form id="librarySessionForm" novalidate>
+        <input type="hidden" id="libEditId">
+        <div class="field">
+          <label for="libTitle">Session name <span>*</span></label>
+          <input id="libTitle" type="text" required maxlength="100" placeholder="e.g. Mobility Flow">
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label for="libDescription">Description <span class="optional-label">Optional</span></label>
+          <input id="libDescription" type="text" maxlength="240" placeholder="Short description of this workout session">
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label for="libVideoUrl">Video URL <span>*</span></label>
+          <input id="libVideoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=...">
+          <span class="field-hint" id="libProviderHint">Paste a YouTube link for automatic thumbnail extraction, or any supported video URL.</span>
+        </div>
+        <div class="field" style="margin-top: 12px;">
+          <label for="libThumbnailUrl">Custom thumbnail URL <span class="optional-label">Optional override</span></label>
+          <div class="thumb-input-row">
+            <input id="libThumbnailUrl" type="url" placeholder="https://example.com/thumbnail.jpg">
+            <span class="file-upload-control">
+              <input id="libThumbnailFile" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Upload custom thumbnail image">
+              <label class="secondary-button file-button" for="libThumbnailFile">Upload image</label>
+            </span>
+          </div>
+          <span class="field-hint" id="libThumbHint">Leave blank to use the automatically detected YouTube thumbnail.</span>
+        </div>
+        <div class="lib-preview-box">
+          <div class="lib-preview-thumb" id="libModalThumbPreview"></div>
+          <div class="lib-preview-meta">
+            <span class="provider-badge" id="libModalProviderBadge">NO LINK</span>
+            <button class="text-button" type="button" id="libClearCustomThumbBtn" hidden>Remove custom thumbnail</button>
+            <button class="text-button" type="button" id="libPreviewVideoBtn" hidden>Preview video ↗</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal="librarySessionModal">Cancel</button>
+          <button class="primary-button" type="submit" id="saveLibrarySessionBtn">Save session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="videoPreviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="videoPreviewTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="videoPreviewTitle">Video preview</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="videoPreviewModal" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="video-embed-frame" id="videoPreviewContainer"></div>
+      <div class="modal-actions">
+        <a class="secondary-button" id="videoPreviewExternalLink" href="#" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a>
+        <button class="primary-button" type="button" data-close-modal="videoPreviewModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planTypeModal" hidden role="dialog" aria-modal="true" aria-labelledby="planTypeModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 id="planTypeModalTitle">Create a workout plan</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="planTypeModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p class="modal-body-copy">Choose how you want to schedule your workouts. Both options support Library video sessions and Custom exercise workouts.</p>
+      <div class="field" style="margin-bottom: 16px;">
+        <label for="newPlanNameInput">Plan name <span class="optional-label">Optional</span></label>
+        <input id="newPlanNameInput" type="text" maxlength="80" placeholder="e.g. Strength &amp; Mobility Routine">
+      </div>
+      <div class="plan-type-cards">
+        <button class="plan-type-option" type="button" data-select-plan-type="weekly">
+          <span class="plan-type-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+          <strong>Weekly Plan</strong>
+          <span>A repeating Monday-to-Sunday workout routine with rest days that repeats automatically every week.</span>
+          <small>Option A · Repeating routine</small>
+        </button>
+        <button class="plan-type-option" type="button" data-select-plan-type="custom">
+          <span class="plan-type-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></svg></span>
+          <strong>Custom Plan</strong>
+          <span>An individual dated workout schedule where each session belongs to a specific calendar date.</span>
+          <small>Option B · Individual dated schedule</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="scheduleWorkoutModal" hidden role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="scheduleModalTitle">Schedule workout</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="scheduleWorkoutModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form id="scheduleWorkoutForm" novalidate>
+        <input type="hidden" id="schedPlanType">
+        <input type="hidden" id="schedEditId">
+        <input type="hidden" id="schedOriginalWeekday">
+        <div class="field" id="schedWeekdayField">
+          <label id="schedWeekdayLabel" for="schedWeekdayTrigger">Day of week <span>*</span></label>
+          <span class="select-control">
+            <select id="schedWeekday" aria-label="Day of week">
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+              <option value="7">Sunday</option>
+            </select>
+          </span>
+        </div>
+        <div class="field" id="schedDateField" hidden>
+          <label for="schedDate">Scheduled date <span>*</span></label>
+          <input id="schedDate" type="date">
+        </div>
+
+        <div class="mode-switcher" role="tablist" aria-label="Scheduled workout type" style="margin: 14px 0;">
+          <button class="mode-tab active" type="button" id="schedTypeLibraryBtn" role="tab" aria-selected="true" data-sched-type="library">Library session</button>
+          <button class="mode-tab" type="button" id="schedTypeCustomBtn" role="tab" aria-selected="false" data-sched-type="custom">Custom workout</button>
+        </div>
+        <input type="hidden" id="schedWorkoutType" value="library">
+
+        <div id="schedLibraryFields" class="field">
+          <label id="schedLibrarySelectLabel" for="schedLibrarySelectTrigger">Workout Library session <span>*</span></label>
+          <span class="select-control">
+            <select id="schedLibrarySelect" aria-label="Workout Library session"></select>
+          </span>
+        </div>
+
+        <div id="schedCustomFields" hidden>
+          <div class="field">
+            <label for="schedCustomName">Workout name <span>*</span></label>
+            <input id="schedCustomName" type="text" maxlength="100" placeholder="e.g. Push Day">
+          </div>
+          <div class="exercise-section" style="margin: 14px 0 8px;">
+            <div class="exercise-section-heading">
+              <div><h3>Exercises <span>*</span></h3><p>Add name, sets, and reps.</p></div>
+              <button type="button" class="secondary-button add-exercise" id="schedAddExerciseBtn">+ Add</button>
+            </div>
+            <div class="exercise-head" aria-hidden="true"><span>Exercise name</span><span>Sets</span><span>Reps</span><span></span></div>
+            <div id="schedExerciseRows" class="exercise-rows"></div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal="scheduleWorkoutModal">Cancel</button>
+          <button class="primary-button" type="submit" id="saveScheduleBtn">Save workout</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rescheduleModal" hidden role="dialog" aria-modal="true" aria-labelledby="rescheduleModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="rescheduleModalTitle">Reschedule workout</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="rescheduleModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p id="rescheduleModalCopy" class="modal-body-copy"></p>
+      <form id="rescheduleForm" novalidate>
+        <input type="hidden" id="reschedTargetType">
+        <input type="hidden" id="reschedTargetId">
+        <input type="hidden" id="reschedOriginalDate">
+        <div class="field" id="reschedDateField">
+          <label for="reschedNewDate">New date <span>*</span></label>
+          <input id="reschedNewDate" type="date" required>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal="rescheduleModal">Cancel</button>
+          <button class="primary-button" type="submit">Move workout</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="renamePlanModal" hidden role="dialog" aria-modal="true" aria-labelledby="renamePlanModalTitle">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h2 id="renamePlanModalTitle">Rename workout plan</h2>
+        <button class="icon-button modal-close-btn" type="button" data-close-modal="renamePlanModal" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form id="renamePlanForm" novalidate>
+        <div class="field">
+          <label for="renamePlanInput">Plan name <span>*</span></label>
+          <input id="renamePlanInput" type="text" maxlength="80" required placeholder="e.g. Strength &amp; Mobility Routine">
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal="renamePlanModal">Cancel</button>
+          <button class="primary-button" type="submit">Save name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script src="script.js?v=22" defer></script>
+</body>
+</html>
