@@ -15,14 +15,14 @@ const PALETTES = [
   { id: "monochrome", name: "Monochrome" }
 ];
 const LEGACY_PALETTE_IDS = new Set(["winter", "spring", "summer", "autumn", "monochrome"]);
-const WEEKDAYS_MON_SUN = [
+const WEEKDAYS_SUN_SAT = [
+  { id: 7, name: "Sunday", short: "Sun" },
   { id: 1, name: "Monday", short: "Mon" },
   { id: 2, name: "Tuesday", short: "Tue" },
   { id: 3, name: "Wednesday", short: "Wed" },
   { id: 4, name: "Thursday", short: "Thu" },
   { id: 5, name: "Friday", short: "Fri" },
-  { id: 6, name: "Saturday", short: "Sat" },
-  { id: 7, name: "Sunday", short: "Sun" }
+  { id: 6, name: "Saturday", short: "Sat" }
 ];
 
 const videos = [
@@ -287,18 +287,18 @@ function getISOWeekday(isoDate) {
   return day === 0 ? 7 : day; // 1=Mon ... 7=Sun
 }
 
-function getMondayOfWeekISO(isoDate = todayISO()) {
-  const wd = getISOWeekday(isoDate);
-  return addDaysISO(isoDate, -(wd - 1));
+function getSundayOfWeekISO(isoDate = todayISO()) {
+  const day = parseISODate(isoDate).getDay(); // 0=Sun ... 6=Sat
+  return addDaysISO(isoDate, -day);
 }
 
 function getWeekRangeISO(isoDate = todayISO()) {
-  const start = getMondayOfWeekISO(isoDate);
+  const start = getSundayOfWeekISO(isoDate);
   return { start, end: addDaysISO(start, 6) };
 }
 
 function getWeekdayName(wd) {
-  return WEEKDAYS_MON_SUN.find(item => item.id === Number(wd))?.name || "Day";
+  return WEEKDAYS_SUN_SAT.find(item => item.id === Number(wd))?.name || "Day";
 }
 
 function getSessionPlanKey(session) {
@@ -1696,7 +1696,7 @@ const fitnessService = {
   },
   async toggleWeeklyRestDay(weekday) {
     const wd = String(weekday);
-    if (!WEEKDAYS_MON_SUN.some(d => String(d.id) === wd)) return false;
+    if (!WEEKDAYS_SUN_SAT.some(d => String(d.id) === wd)) return false;
     const willBeRest = !(data.weeklyPlan?.days?.[wd]?.isRest);
     const today = todayISO();
     return persist(current => {
@@ -1725,7 +1725,7 @@ const fitnessService = {
   async saveWeeklyTemplateItem(weekday, item, originalWeekday = null, options = {}) {
     const targetWd = String(weekday);
     const sourceWd = originalWeekday != null ? String(originalWeekday) : targetWd;
-    if (!WEEKDAYS_MON_SUN.some(d => String(d.id) === targetWd)) return false;
+    if (!WEEKDAYS_SUN_SAT.some(d => String(d.id) === targetWd)) return false;
     const normalized = normalizePlanTemplateItem(item);
     if (!normalized) {
       showToast("Please complete all required workout fields.", "error");
@@ -2482,7 +2482,7 @@ function getTodayIndex() {
 }
 
 function getWeekStart(date = new Date()) {
-  return parseISODate(getMondayOfWeekISO(toISODate(date)));
+  return parseISODate(getSundayOfWeekISO(toISODate(date)));
 }
 
 function getSessionsThisWeek() {
@@ -3232,7 +3232,7 @@ function bindLibraryAndSetupEvents() {
 }
 
 /* ---- Workout Plan (Weekly + Custom + Overview + Missed) ---- */
-function getWeeklyOccurrencesForWeek(mondayISO, state = data) {
+function getWeeklyOccurrencesForWeek(weekStartISO, state = data) {
   const result = [];
   if (!state.weeklyPlan) return result;
   const planId = state.weeklyPlan.id;
@@ -3240,7 +3240,7 @@ function getWeeklyOccurrencesForWeek(mondayISO, state = data) {
   const occById = new Map(allOccs.map(occ => [occ.id, occ]));
 
   for (let offset = 0; offset < 7; offset += 1) {
-    const date = addDaysISO(mondayISO, offset);
+    const date = addDaysISO(weekStartISO, offset);
     const wd = getISOWeekday(date);
     const dayTpl = state.weeklyPlan.days[String(wd)] || { isRest: false, items: [] };
     const dayItems = [];
@@ -3304,7 +3304,7 @@ function getAllScheduledItemsForRange(startISO, endISO, state = data) {
     return items.sort((a, b) => a.date.localeCompare(b.date));
   }
   if (state.activePlan.type === "weekly" && state.weeklyPlan) {
-    let cursor = getMondayOfWeekISO(startISO);
+    let cursor = getSundayOfWeekISO(startISO);
     while (cursor <= endISO) {
       const week = getWeeklyOccurrencesForWeek(cursor, state);
       week.forEach(day => {
@@ -3349,10 +3349,10 @@ function getMissedWorkouts(state = data, today = todayISO()) {
 
 function getPlanOverviewMetrics() {
   const today = todayISO();
-  const { start: thisMonday, end: thisSunday } = getWeekRangeISO(today);
+  const { start: thisWeekStart, end: thisWeekEnd } = getWeekRangeISO(today);
   const todayItems = getAllScheduledItemsForRange(today, today);
   const todayCompleted = todayItems.filter(it => getEffectiveItemStatus(it) === "completed").length;
-  const weekItems = getAllScheduledItemsForRange(thisMonday, thisSunday);
+  const weekItems = getAllScheduledItemsForRange(thisWeekStart, thisWeekEnd);
   const weekCompleted = weekItems.filter(it => getEffectiveItemStatus(it) === "completed").length;
   const missed = getMissedWorkouts();
   const upcomingPool = getAllScheduledItemsForRange(today, addDaysISO(today, 90))
@@ -3609,16 +3609,16 @@ function renderMissedWorkoutsPanel(missed) {
 function renderWeeklyPlanView() {
   const grid = document.getElementById("weeklyPlanGrid");
   if (!grid || !data.weeklyPlan) return;
-  const baseMonday = getMondayOfWeekISO(todayISO());
-  const viewMonday = addDaysISO(baseMonday, scheduleWeekOffset * 7);
-  const viewSunday = addDaysISO(viewMonday, 6);
-  document.getElementById("scheduleWeekRange").textContent = `${formatDate(viewMonday, { month: "short", year: undefined })} – ${formatDate(viewSunday, { month: "short" })}`;
+  const baseWeekStart = getSundayOfWeekISO(todayISO());
+  const viewWeekStart = addDaysISO(baseWeekStart, scheduleWeekOffset * 7);
+  const viewWeekEnd = addDaysISO(viewWeekStart, 6);
+  document.getElementById("scheduleWeekRange").textContent = `${formatDate(viewWeekStart, { month: "short", year: undefined })} – ${formatDate(viewWeekEnd, { month: "short" })}`;
   document.getElementById("scheduleWeekSub").textContent = scheduleWeekOffset === 0
     ? "Current week"
     : scheduleWeekOffset > 0 ? `${scheduleWeekOffset} week${scheduleWeekOffset === 1 ? "" : "s"} ahead` : `${Math.abs(scheduleWeekOffset)} week${scheduleWeekOffset === -1 ? "" : "s"} ago`;
 
   const today = todayISO();
-  const weekDays = getWeeklyOccurrencesForWeek(viewMonday);
+  const weekDays = getWeeklyOccurrencesForWeek(viewWeekStart);
   grid.replaceChildren();
 
   weekDays.forEach(day => {
@@ -3943,7 +3943,7 @@ function renderPlanDirectory() {
     const p = document.createElement("p");
     p.className = "card-description";
     p.textContent = !data.weeklyPlan
-      ? "Build a repeating Monday–Sunday schedule with rest days."
+      ? "Build a repeating Sunday–Saturday schedule with rest days."
       : "Schedule individual workouts on specific calendar dates.";
     const addBtn = document.createElement("button");
     addBtn.type = "button";
@@ -4015,7 +4015,7 @@ function renderPlan() {
   }
 
   subtitle.textContent = viewedType === "weekly"
-    ? "Repeating Monday–Sunday workout routine. Use All plans to return without deleting or deactivating."
+    ? "Repeating Sunday–Saturday workout routine. Use All plans to return without deleting or deactivating."
     : "Individual workouts scheduled on specific dates. Use All plans to return without deleting or deactivating.";
 
   document.getElementById("activePlanTypeBadge").textContent = viewedType === "weekly" ? "WEEKLY ROUTINE" : "CUSTOM PLAN";
@@ -5788,7 +5788,7 @@ function renderDashboard() {
         if (trainingDays || restDays) {
           cadenceCaption.textContent = `${trainingDays} training ${trainingDays === 1 ? "day" : "days"} · ${restDays} rest ${restDays === 1 ? "day" : "days"} each week`;
         } else {
-          cadenceCaption.textContent = "Monday–Sunday routine · no workouts yet";
+          cadenceCaption.textContent = "Sunday–Saturday routine · no workouts yet";
         }
       } else if (data.activePlan.type === "custom" && data.customPlan) {
         const entryCount = (data.customPlan.entries || []).length;
@@ -5852,7 +5852,7 @@ function renderDashboard() {
     document.getElementById("todayTitle").textContent = hasSavedPlans ? "Pick a plan to resume" : "Ready when you are";
     document.getElementById("todayDescription").textContent = hasSavedPlans
       ? "Activate one of your saved plans or build a new schedule anytime."
-      : "Create a repeating Monday–Sunday routine or schedule workouts on specific dates.";
+      : "Create a repeating Sunday–Saturday routine or schedule workouts on specific dates.";
     document.getElementById("welcomeSubtitle").textContent = "A little progress each day adds up.";
   }
 
@@ -5958,8 +5958,8 @@ function renderConsistencyCalendar() {
   const lastDay = new Date(calendarViewYear, calendarViewMonth + 1, 0, 12);
   title.textContent = firstDay.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 
-  // Monday-first leading blank offset (Mon=0 .. Sun=6)
-  const leadingBlanks = (firstDay.getDay() + 6) % 7;
+  // Sunday-first leading blank offset (Sun=0 .. Sat=6)
+  const leadingBlanks = firstDay.getDay();
   const today = todayISO();
   grid.replaceChildren();
 
@@ -6038,12 +6038,12 @@ function renderCalendarStats() {
   document.getElementById("calTotalDays").textContent = String(uniqueDates.size);
 
   const today = todayISO();
-  const { start: weekMonday, end: weekSunday } = getWeekRangeISO(today);
-  const weekSessions = sessions.filter(s => s.date >= weekMonday && s.date <= weekSunday);
+  const { start: weekStart, end: weekEnd } = getWeekRangeISO(today);
+  const weekSessions = sessions.filter(s => s.date >= weekStart && s.date <= weekEnd);
   document.getElementById("calWeekCompleted").textContent = String(weekSessions.length);
-  document.getElementById("calWeekNote").textContent = `${formatDate(weekMonday, { month: "short", year: undefined })} – ${formatDate(weekSunday, { month: "short", year: undefined })}`;
+  document.getElementById("calWeekNote").textContent = `${formatDate(weekStart, { month: "short", year: undefined })} – ${formatDate(weekEnd, { month: "short", year: undefined })}`;
 
-  const weekScheduled = getAllScheduledItemsForRange(weekMonday, weekSunday);
+  const weekScheduled = getAllScheduledItemsForRange(weekStart, weekEnd);
   const scheduledCompleted = weekScheduled.filter(it => getEffectiveItemStatus(it, today) === "completed").length;
   const scheduledIds = new Set(weekScheduled.map(it => it.id));
   const unscheduledCount = weekSessions.filter(s => !s.plannedWorkoutId || !scheduledIds.has(s.plannedWorkoutId)).length;
